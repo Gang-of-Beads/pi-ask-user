@@ -58,6 +58,7 @@ import {
    textSheet,
 } from "./tern";
 import { loadAskUserSettings } from "./settings";
+import { registerReplyOffer } from "./reply-offer";
 
 import { createRequire } from "node:module";
 const _require = createRequire(import.meta.url);
@@ -3582,4 +3583,5 @@ export default function(pi: ExtensionAPI) {
    });
    // In Tern (with pi-tern), the card is drawn natively; pi's renderers above serve every other terminal.
    registerTernTool(pi, "ask_user", askToolCard);
+   registerReplyOffer(pi);
 }

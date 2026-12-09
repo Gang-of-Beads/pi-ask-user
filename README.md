@@ -283,6 +283,20 @@ Set `PI_ASK_USER_EMIT_FULL_EVENTS=true` (or `1`, `yes`, `on`), or `"emitFullEven
 
 In pi's terminal, and in any host that does not list `"card"`, the prompt is the terminal component as before.
 
+### One-click replies: `offer_reply`
+
+Some gates only trust a message the person sent themselves, such as an approval phrase (`approve deploy <id>`) checked against the transcript. `ask_user` cannot satisfy them, because its answer reaches the agent as a tool result. `offer_reply` covers this case:
+
+```json
+{ "prompt": "Approve the deploy", "replies": ["approve deploy a1b2c3", "cancel"] }
+```
+
+- The tool records the replies as an `ask-user-reply-offer` entry and returns at once, telling the agent that nothing is approved yet and that it should end its turn.
+- The package's PI WEB plugin (`ask-user`) draws the entry as buttons. Pressing one sends that exact text as the reader's own message, through the same path as typing it.
+- Once the transcript holds the next user message, the card shows what was sent, or that the offer was answered with another message, and drops the buttons.
+- In pi's terminal, the entry shows the phrase to type. On a PI WEB that cannot send for a card, the button puts the text in the composer instead.
+- Up to 4 replies, each sent verbatim. Pi hosts without entry renderers (before 1.x) do not show the entry, and only the tool result remains.
+
 ## Known limitations
 
 - **Overlays cannot draw over inline images** ([#8](https://github.com/edlsh/pi-ask-user/issues/8)). Pi-TUI's overlay compositor skips rows occupied by terminal images (Kitty/iTerm2 graphics), so an `ask_user` overlay that intersects an image is partially or fully invisible. This must be fixed upstream in pi-tui (`compositeLineAt` returns image rows unchanged). Until then, `displayMode: "inline"` (or `PI_ASK_USER_DISPLAY_MODE=inline`) sidesteps the overlay compositor entirely and should keep the prompt visible.

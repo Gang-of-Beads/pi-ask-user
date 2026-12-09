@@ -11,7 +11,13 @@ const loaded = await loadExtensions([resolve("index.ts")], process.cwd(), events
 assert.deepEqual(loaded.errors, []);
 assert.equal(loaded.extensions.length, 1);
 const tools = loaded.extensions[0].tools;
-assert.deepEqual([...tools.keys()], ["ask_user"]);
+assert.deepEqual([...tools.keys()], ["ask_user", "offer_reply"]);
+const offer = tools.get("offer_reply").definition;
+assert.equal(offer.executionMode, "sequential");
+assert.deepEqual(offer.parameters.required, ["replies"]);
+assert.equal(offer.parameters.properties.replies.minItems, 1);
+assert.equal(offer.parameters.properties.replies.maxItems, 4);
+assert.doesNotMatch(JSON.stringify(offer.parameters), /"(anyOf|oneOf|allOf)"/);
 const tool = tools.get("ask_user").definition;
 assert.equal(tool.name, "ask_user");
 assert.equal(tool.executionMode, "sequential");

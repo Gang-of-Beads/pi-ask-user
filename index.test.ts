@@ -247,6 +247,7 @@ afterAll(() => {
 });
 
 type RegisteredTool = {
+   name: string;
    execute: (...args: any[]) => Promise<any>;
    renderResult: (result: any, options: any, theme: any, context?: any) => any;
 };
@@ -269,7 +270,7 @@ async function setupTool(): Promise<RegisteredTool> {
    emittedEvents = [];
    const pi = {
       registerTool(tool: RegisteredTool) {
-         registeredTool = tool;
+         if (tool.name === "ask_user") registeredTool = tool;
       },
       // Lifecycle hooks (the Tern card registration); these tests never start a session.
       on() {},

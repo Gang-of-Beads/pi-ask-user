@@ -13,8 +13,12 @@ const { validateToolArguments } = await import(new URL("./dist/utils/validation.
 const loaded = await loadExtensions([resolve("index.ts")], process.cwd(), createEventBus());
 assert.deepEqual(loaded.errors, []);
 assert.equal(loaded.extensions.length, 1);
-const tool = loaded.extensions[0].tools.get("ask_user")?.definition;
-assert.ok(tool, "ask_user must be registered");
+const tools = loaded.extensions[0].tools;
+const askUser = tools.get("ask_user")?.definition;
+const offerReply = tools.get("offer_reply")?.definition;
+assert.ok(askUser, "ask_user must be registered");
+assert.ok(offerReply, "offer_reply must be registered");
+const toolFor = (args) => (Object.hasOwn(args, "replies") ? offerReply : askUser);
 
 let checked = 0;
 for (const file of [
@@ -29,10 +33,11 @@ for (const file of [
       const line = markdown.slice(0, fence.index).split("\n").length;
       assert.doesNotThrow(() => {
          const args = JSON.parse(fence[1]);
+         const tool = toolFor(args);
          validateToolArguments(tool, { id: "doc-example", name: tool.name, arguments: args });
-      }, `${file}:${line}: invalid ask_user example`);
+      }, `${file}:${line}: invalid tool example`);
       checked++;
       console.log(`${file}:${line} passed`);
    }
 }
-console.log(`Validated ${checked} JSON examples against the registered ask_user schema.`);
+console.log(`Validated ${checked} JSON examples against the registered tool schemas.`);

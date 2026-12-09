@@ -9,7 +9,10 @@ const [tarball] = Array.isArray(packed) ? packed : Object.values(packed);
 const expectedFiles = [
   "LICENSE",
   "README.md",
+  "dist/browser/pi-web-plugin.js",
   "index.ts",
+  "reply-offer-model.ts",
+  "reply-offer.ts",
   "settings.ts",
   "package.json",
   "single-select-layout.ts",
